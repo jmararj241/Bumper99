@@ -2,6 +2,45 @@
 require 'header/header.php';
 require 'database/database.php';
 
+$error = '';
+
+if ($_POST['login'] ?? false) {
+
+    // CSRF
+    if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'] ?? '', $_POST['csrf_token'])) {
+        http_response_code(403);
+        die('Petición inválida.');
+    }
+
+    $NombreUsuario = trim($_POST['username'] ?? '');
+    $Password      = $_POST['password'] ?? '';
+
+    // Validación de formato (mismos límites que la BD: varchar 20 / 255)
+    if (
+        strlen($NombreUsuario) === 0 || strlen($NombreUsuario) > 20 ||
+        !preg_match('/^[a-zA-Z0-9]+$/', $NombreUsuario)             ||
+        strlen($Password) === 0 || strlen($Password) > 255
+    ) {
+        $error = "Usuario o contraseña incorrectos";
+    } elseif ($link) {
+        $stmt = mysqli_prepare($link, "SELECT * FROM usuarios WHERE NombreUsuario = ? AND Pass = ?");
+        mysqli_stmt_bind_param($stmt, "ss", $NombreUsuario, $Password);
+        mysqli_stmt_execute($stmt);
+        $resultado = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+        mysqli_stmt_close($stmt);
+
+        if (!$resultado) {
+            $error = "Usuario o contraseña incorrectos";
+        } else {
+            session_regenerate_id(true);
+            $_SESSION['usuario']     = $resultado['NombreUsuario'];
+            $_SESSION['privilegios'] = $resultado['Privilegios'];
+            unset($_SESSION['csrf_token']);
+            header("Location: logueado.php");
+            exit();
+        }
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -16,36 +55,8 @@ require 'database/database.php';
     <link href="css/style.css" rel="stylesheet" type="text/css">
 </head>
 <body>
-    <?php
-    
-        $login = $_POST["login"];
-        
-        if ($login) {
-            $NombreUsuario = $_POST['username'];
-            $Password = $_POST['password'];
-           
-            
-            if ($link) {
-                $stmt = mysqli_prepare($link, "SELECT * FROM usuarios WHERE NombreUsuario = ? AND Pass = ?");
-                mysqli_stmt_bind_param($stmt, "ss", $NombreUsuario, $Password);
-                mysqli_stmt_execute($stmt);
-                $resultado = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
-                mysqli_stmt_close($stmt);
-
-                if (!$resultado) {
-                    echo "Usuario o contraseña incorrectos";
-                } else {
-                    header("Location: logueado.php");
-                    exit();
-                }
-            }
-        }
-
-                
-            
-       
-    
-    ?>
-    
+    <?php if ($error): ?>
+        <p class="error"><?= htmlspecialchars($error) ?></p>
+    <?php endif; ?>
 </body>
 </html>
