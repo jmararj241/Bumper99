@@ -26,21 +26,18 @@ require 'database/database.php';
            
             
             if ($link) {
-                $sqlSelect = "SELECT * FROM usuarios WHERE NombreUsuario = '$NombreUsuario' AND Pass = '$Password'";
-           
-                $resultado = mysqli_query ($link,$sqlSelect);
-
-                $resultado = mysqli_fetch_assoc($resultado);
-
+                $stmt = mysqli_prepare($link, "SELECT * FROM usuarios WHERE NombreUsuario = ? AND Pass = ?");
+                mysqli_stmt_bind_param($stmt, "ss", $NombreUsuario, $Password);
+                mysqli_stmt_execute($stmt);
+                $resultado = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+                mysqli_stmt_close($stmt);
 
                 if (!$resultado) {
-                    echo "Hubo un error";
-                    
+                    echo "Usuario o contraseña incorrectos";
+                } else {
+                    header("Location: logueado.php");
+                    exit();
                 }
-                echo $NombreUsuario;
-                echo"<br>";
-                echo $Password;
-                header("Location:logueado.php");
             }
         }
 

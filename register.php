@@ -29,12 +29,13 @@ require 'database/database.php';
             echo $Email;
             
             if ($link) {
-                $sqlInsert = "INSERT INTO usuarios (IdUsuarios,NombreUsuario, Email, Pass, Privilegios) values ('','$NombreUsuario', '$Email', '$Password', 'r')";
-           
-                mysqli_query ($link,$sqlInsert);
+                $stmt = mysqli_prepare($link, "INSERT INTO usuarios (NombreUsuario, Email, Pass, Privilegios) VALUES (?, ?, ?, 'r')");
+                mysqli_stmt_bind_param($stmt, "sss", $NombreUsuario, $Email, $Password);
+                mysqli_stmt_execute($stmt);
+                mysqli_stmt_close($stmt);
 
-            header("Location:index.php");
-           
+                header("Location: index.php");
+                exit();
             }
             
        }

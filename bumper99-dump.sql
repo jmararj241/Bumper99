@@ -93,7 +93,7 @@ CREATE TABLE `usuarios` (
 
 LOCK TABLES `usuarios` WRITE;
 /*!40000 ALTER TABLE `usuarios` DISABLE KEYS */;
-INSERT INTO `usuarios` VALUES (1,'admin','admin@gmail.com','1234','w'),(2,'invitado','invitado@gmail.com','1234','r'),(3,'prueba1','hola@mail.com','1234','r'),(4,'prueba2','hola2@mail.com','1234','r');
+INSERT INTO `usuarios` VALUES (1,'admin','admin@gmail.com','123456','w'),(2,'invitado','invitado@gmail.com','1234','r'),(3,'prueba1','hola@mail.com','1234','r'),(4,'prueba2','hola2@mail.com','1234','r');
 /*!40000 ALTER TABLE `usuarios` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
